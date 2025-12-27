@@ -1,0 +1,314 @@
+{% extends 'base.html' %}
+
+{% block head %}
+
+<title>Notebook</title>
+{% endblock %}
+
+{% block body %}
+
+<div class="content">
+    {% if notes | length < 1 %}
+    <button command="show-modal" commandfor="no-note-add-one" class="group block ml-8">
+        <div class="relative bg-gray-50 rounded-2xl w-96 h-[400px] flex items-center justify-center transition-all duration-300 hover:bg-gradient-to-br hover:from-blue-100 hover:to-cyan-100 hover:shadow-2xl border border-gray-200 hover:border-blue-300">
+            
+            <div class="relative">
+                <div class="absolute inset-0 bg-company-logo rounded-full blur-2xl opacity-0 group-hover:opacity-30 transition-opacity duration-500"></div>
+                
+                <svg class="w-32 h-32 text-gray-300 group-hover:text-company-logo transition-all duration-300 group-hover:scale-110 relative z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"/>
+                </svg>
+            </div>
+            
+            <div class="absolute bottom-8 left-0 right-0 text-center opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-4 group-hover:translate-y-0">
+                <p class="text-gray-600 font-medium"> No notes. Add one!</p>
+            </div>
+        </div>
+    </button>
+    <div>
+        <el-dialog>
+            <dialog id="no-note-add-one" aria-labelledby="dialog-title" class="fixed inset-0 size-auto max-h-none max-w-none overflow-y-auto bg-transparent backdrop:bg-transparent">
+                <el-dialog-backdrop class="fixed inset-0 bg-gray-500/75 transition-opacity data-closed:opacity-0 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in"></el-dialog-backdrop>
+
+                <div tabindex="0" class="flex flex-col min-h-full justify-center p-4 text-center focus:outline-none sm:items-center sm:p-0">
+                <el-dialog-panel class="relative transform overflow-hidden rounded-lg bg-header-bg text-left shadow-xl transition-all data-closed:translate-y-4 data-closed:opacity-0 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in sm:my-8 sm:w-full sm:max-w-lg data-closed:sm:translate-y-0 data-closed:sm:scale-95">
+                    <div class="flex flex-col justify-center">
+                        <form action="/" method="POST">
+                            <div class="bg-header-bg px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                                <div class="sm:flex sm:items-start">
+                                        <div class="flex flex-col items-center w-full">
+                                        
+                                            <div class=" text-company-logo font-extrabold text-xl font-serif m-1">Title</div>
+                                            <div class="w-search-bar rounded-lg  m-1">
+                                                <input type="text" name="title" id="title" class="w-full border-2 border-cyan-200 text-gray-900 hover:bg-item-hover h-8 text-center">
+                                            </div>
+                                            <div class=" text-company-logo font-extrabold text-xl font-serif m-1">Content</div>
+                                            <div class="w-search-bar rounded-lg  m-1">
+                                                <textarea type="text" name="content" id="content" class="w-full border-2 border-cyan-200 text-gray-900 hover:bg-item-hover h-24 text-center"></textarea>
+                                            </div> 
+                                            <div class="text-company-logo font-extrabold text-xl font-serif m-1">Category</div>
+                                            <div class="rounded-lg m-1 w-full">
+                                                <input list="category-list" 
+                                                    name="category" 
+                                                    id="category" 
+                                                    {% if note %}value="{{note.category_name}}"{% endif %}
+                                                    placeholder="Pick category or insert new one!" 
+                                                    class="w-full border-2 border-cyan-200 text-gray-900 text-center hover:bg-item-hover h-8">
+                                                <datalist id="category-list">
+                                                    <option value="None">
+                                                    {% for category in categories %}
+                                                    <option value="{{ category.name }}">
+                                                    {% endfor %}
+                                                </datalist>
+                                            </div>
+                                            <div class=" text-company-logo font-extrabold text-xl font-serif m-1">Tags</div>
+                                            <div class="w-search-bar rounded-lg  m-1">
+                                                <input type="text" name="tags" id="tags" class="w-full border-2 border-cyan-200 text-gray-900 hover:bg-item-hover h-8 text-center">
+                                            </div>
+                                            <div class=" text-company-logo font-extrabold text-xl font-serif m-1">Colors</div>
+                                            <div class="rounded-lg  m-1 w-full">
+                                                <select name="color" id="color" class="w-full border-2 border-cyan-200 text-gray-900 text-center  hover:bg-item-hover h-8">
+                                                    <option value="#777676" class=" w-36 h-10 bg-[#777676] "></option>
+                                                    <option value="#eed667" class=" w-36 h-10 bg-[#eed667] "></option>
+                                                    <option value="#ffafdf" class=" w-36 h-10 bg-[#ffafdf] "></option>
+                                                    <option value="#a0ef9b" class=" w-36 h-10 bg-[#a0ef9b] "></option>
+                                                    <option value="#d7afff" class=" w-36 h-10 bg-[#d7afff] "></option>
+                                                    <option value="#9edfff" class=" w-36 h-10 bg-[#9edfff] "></option>
+                                                    <option value="#e1e0e1" class=" w-36 h-10 bg-[#e1e0e1] "></option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
+                                <button type="submit" id="btn_add" class="inline-flex w-full justify-center rounded-md bg-green-300 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-green-400 sm:ml-3 sm:w-auto">Add Note</button>
+                                <button type="button" command="close" commandfor="no-note-add-one" class="mt-3 inline-flex w-full justify-center rounded-md bg-red-300 px-3 py-2 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-red-400 sm:mt-0 sm:w-auto">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </el-dialog-panel>
+                </div>
+            </dialog>
+        </el-dialog>
+
+
+    </div>
+    
+    
+
+    {% else %}
+
+    
+
+    <div class="js-masonry mx-auto max-w-7xl pl-28">
+    <div class="grid-sizer w-full sm:w-1/2 lg:w-1/5"></div>
+    <button  command="show-modal" commandfor="add-note" class="group grid-item w-full sm:w-1/2 lg:w-1/5 my-1">
+        <div class="bg-gray-50 rounded-2xl h-72 flex items-center justify-center hover:from-blue-100 hover:to-cyan-100 hover:shadow-2xl border border-gray-200 hover:border-blue-300 relative">
+            
+            <div class="relative flex items-center justify-center">
+                <div class="absolute inset-0 bg-company-logo rounded-full blur-2xl opacity-0 group-hover:opacity-30 transition-opacity duration-500"></div>
+                
+                <svg class="w-32 h-32 text-gray-300 group-hover:text-company-logo transition-all duration-300 group-hover:scale-110 relative z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"/>
+                </svg>
+            </div>
+            
+            <div class="absolute bottom-8 left-0 right-0 text-center opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-4 group-hover:translate-y-0">
+                <p class="text-gray-600 font-medium">Add New Note!</p>
+            </div>
+        </div>
+    </button>
+    {% for note in notes %}
+    
+        <div class="grid-item w-full sm:w-1/2 lg:w-1/5 my-1">
+            <div class="rounded-lg pg-[{{note.color}}]" style="background: {{ note.color }}">
+                <div class="flex items-center justify-center rounded-lg border py-2 px-3 relative"
+                style="background: {{ note.color }}; filter: brightness(0.75);">
+                <h3 class="font-bold text-center">
+                    {{ note.title }}
+                </h3>
+                
+                <a href="{{ url_for('notes.toggle_favorite', note_id=note.id) }}" class="absolute right-0 border-2 rounded p-2 shadow border-gray-800">
+                    {% if note.is_favorite %}
+                    <img class="h-6 w-6"
+                    src="{{ url_for('static', filename='images/icon/favorite.png') }}" alt="">
+                    {% else %}
+                    <img class="h-6 w-6"
+                    src="{{ url_for('static', filename='images/icon/to-set-favorite.png') }}" alt="">
+                    {% endif %}
+                </a>
+            </div>
+            <button command="show-modal" commandfor="manage-note-{{note.id}}" class="w-full">
+
+                    <div class="flex justify-between px-1 py-2 pb-3 text-sm">
+                        <div class="text-sm">Category: {{ note.category_name }}</div>
+                        <div class="text-sm">{{ note.created_at.strftime("%y/%m/%d - %H:%M") }}</div>
+                    </div>
+                    <div class="p-1.5 py-3">
+                        <p>{{ note.content | safe}}</p>
+                    </div>
+                    <div class="p-1 justify-start">
+                        {{ note.tags }}
+                    </div>
+                </button>
+                <div>
+                    <el-dialog>
+                        <dialog id="manage-note-{{note.id}}" aria-labelledby="dialog-title" class="fixed inset-0 size-auto max-h-none max-w-none overflow-y-auto bg-transparent backdrop:bg-transparent">
+                            <el-dialog-backdrop class="fixed inset-0 bg-gray-500/75 transition-opacity data-closed:opacity-0 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in"></el-dialog-backdrop>
+
+                            <div tabindex="0" class="flex flex-col min-h-full justify-center p-4 text-center focus:outline-none sm:items-center sm:p-0">
+                            <el-dialog-panel class="relative transform overflow-hidden rounded-lg bg-header-bg text-left shadow-xl transition-all data-closed:translate-y-4 data-closed:opacity-0 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in sm:my-8 sm:w-full sm:max-w-lg data-closed:sm:translate-y-0 data-closed:sm:scale-95">
+                                <div class="flex flex-col justify-center">
+                                    <form action="/edit/{{note.id}}" method="POST">
+                                        <div class="bg-header-bg px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                                            <div class="sm:flex sm:items-start">
+                                                    <div class="flex flex-col items-center w-full">
+                                                    
+                                                        <div class="text-company-logo font-extrabold text-xl font-serif m-1">Title</div>
+                                                        <div class="w-search-bar rounded-lg m-1">
+                                                            <input type="text" name="title" id="title-{{note.id}}" value="{{note.title}}" class="w-full border-2 border-cyan-200 text-gray-900 hover:bg-item-hover h-8 text-center">
+                                                        </div>
+                                                        <div class="text-company-logo font-extrabold text-xl font-serif m-1">Content</div>
+                                                        <div class="w-search-bar rounded-lg m-1">
+                                                            <textarea type="text" name="content" id="content-{{note.id}}" class="w-full border-2 border-cyan-200 text-gray-900 hover:bg-item-hover h-24 text-center">{{note.content}}</textarea>
+                                                        </div> 
+                                                        <div class="text-company-logo font-extrabold text-xl font-serif m-1">Category</div>
+                                                            <div class="rounded-lg m-1 w-full">
+                                                                <input list="category-list" 
+                                                                    name="category" 
+                                                                    id="category" 
+                                                                    {% if note %}value="{{note.category_name}}"{% endif %}
+                                                                    placeholder="Pick category or insert new one!" 
+                                                                    class="w-full border-2 border-cyan-200 text-gray-900 text-center hover:bg-item-hover h-8">
+                                                                <datalist id="category-list">
+                                                                    <option value="None">
+                                                                    {% for category in categories %}
+                                                                    <option value="{{ category.name }}">
+                                                                    {% endfor %}
+                                                                </datalist>
+                                                            </div>
+                                                        <div class="text-company-logo font-extrabold text-xl font-serif m-1">Tags</div>
+                                                        <div class="w-search-bar rounded-lg m-1">
+                                                            <input type="text" name="tags" value="{{note.tags}}" id="tags-{{note.id}}" class="w-full border-2 border-cyan-200 text-gray-900 hover:bg-item-hover h-8 text-center">
+                                                        </div>
+                                                        <div class="text-company-logo font-extrabold text-xl font-serif m-1">Colors</div>
+                                                        <div class="rounded-lg m-1 w-full">
+                                                            <select name="color" id="color-{{note.id}}" class="w-full border-2 border-cyan-200 text-gray-900 text-center hover:bg-item-hover h-8">
+                                                                <option value="#777676" {% if note.color == '#777676' %}selected{% endif %} class="w-36 h-10 bg-[#777676]"></option>
+                                                                <option value="#eed667" {% if note.color == '#eed667' %}selected{% endif %} class="w-36 h-10 bg-[#eed667]"></option>
+                                                                <option value="#ffafdf" {% if note.color == '#ffafdf' %}selected{% endif %} class="w-36 h-10 bg-[#ffafdf]"></option>
+                                                                <option value="#a0ef9b" {% if note.color == '#a0ef9b' %}selected{% endif %} class="w-36 h-10 bg-[#a0ef9b]"></option>
+                                                                <option value="#d7afff" {% if note.color == '#d7afff' %}selected{% endif %} class="w-36 h-10 bg-[#d7afff]"></option>
+                                                                <option value="#9edfff" {% if note.color == '#9edfff' %}selected{% endif %} class="w-36 h-10 bg-[#9edfff]"></option>
+                                                                <option value="#e1e0e1" {% if note.color == '#e1e0e1' %}selected{% endif %} class="w-36 h-10 bg-[#e1e0e1]"></option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                            </div>
+                                        </div>
+                                        <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
+                                            {% if note.is_deleted %}
+                                            <button type="submit" id="btn_edit" class="inline-flex w-full justify-center rounded-md bg-green-300 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-green-400 sm:ml-3 sm:w-auto">Restore Note</button>
+                                            <a href="/delete/{{note.id}}" class="inline-flex w-full justify-center rounded-md bg-red-300 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-red-400 sm:ml-3 sm:w-auto">Delete Note</a>
+                                            <button type="button" command="close" commandfor="manage-note-{{note.id}}" class="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-100 sm:mt-0 sm:w-auto">Cancel</button>
+                                            {% else %}
+                                            <button type="submit" id="btn_edit" class="inline-flex w-full justify-center rounded-md bg-green-300 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-green-400 sm:ml-3 sm:w-auto">Edit Note</button>
+                                            <a href="/delete/{{note.id}}" class="inline-flex w-full justify-center rounded-md bg-red-300 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-red-400 sm:ml-3 sm:w-auto">Delete Note</a>
+                                            <button type="button" command="close" commandfor="manage-note-{{note.id}}" class="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-100 sm:mt-0 sm:w-auto">Cancel</button>
+                                            {% endif %}
+                                        </div>
+                                    </form>
+                                </div>
+                            </el-dialog-panel>
+                            </div>
+                        </dialog>
+                    </el-dialog>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+        
+    </div>
+
+    <div>
+        <el-dialog>
+            <dialog id="add-note" aria-labelledby="dialog-title" class="fixed inset-0 size-auto max-h-none max-w-none overflow-y-auto bg-transparent backdrop:bg-transparent">
+                <el-dialog-backdrop class="fixed inset-0 bg-gray-500/75 transition-opacity data-closed:opacity-0 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in"></el-dialog-backdrop>
+
+                <div tabindex="0" class="flex flex-col min-h-full justify-center p-4 text-center focus:outline-none sm:items-center sm:p-0">
+                <el-dialog-panel class="relative transform overflow-hidden rounded-lg bg-header-bg text-left shadow-xl transition-all data-closed:translate-y-4 data-closed:opacity-0 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in sm:my-8 sm:w-full sm:max-w-lg data-closed:sm:translate-y-0 data-closed:sm:scale-95">
+                    <div class="flex flex-col justify-center">
+                        <form action="/" method="POST">
+                            <div class="bg-header-bg px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                                <div class="sm:flex sm:items-start">
+                                        <div class="flex flex-col items-center w-full">
+                                        
+                                            <div class=" text-company-logo font-extrabold text-xl font-serif m-1">Title</div>
+                                            <div class="w-search-bar rounded-lg  m-1">
+                                                <input type="text" name="title" id="title" class="w-full border-2 border-cyan-200 text-gray-900 hover:bg-item-hover h-8 text-center">
+                                            </div>
+                                            <div class=" text-company-logo font-extrabold text-xl font-serif m-1">Content</div>
+                                            <div class="w-search-bar rounded-lg  m-1">
+                                                <textarea type="text" name="content" id="content" class="w-full border-2 border-cyan-200 text-gray-900 hover:bg-item-hover h-24 text-center"></textarea>
+                                            </div> 
+                                            <div class="text-company-logo font-extrabold text-xl font-serif m-1">Category</div>
+                                            <div class="rounded-lg m-1 w-full">
+                                                <input list="category-list" 
+                                                    name="category" 
+                                                    id="category" 
+                                                    {% if note %}value="{{note.category_name}}"{% endif %}
+                                                    placeholder="Pick category or insert new one!" 
+                                                    class="w-full border-2 border-cyan-200 text-gray-900 text-center hover:bg-item-hover h-8">
+                                                <datalist id="category-list">
+                                                    <option value="None">
+                                                    {% for category in categories %}
+                                                    <option value="{{ category.name }}">
+                                                    {% endfor %}
+                                                </datalist>
+                                            </div>
+                                            <div class=" text-company-logo font-extrabold text-xl font-serif m-1">Tags</div>
+                                            <div class="w-search-bar rounded-lg  m-1">
+                                                <input type="text" name="tags" id="tags" class="w-full border-2 border-cyan-200 text-gray-900 hover:bg-item-hover h-8 text-center">
+                                            </div>
+                                            <div class=" text-company-logo font-extrabold text-xl font-serif m-1">Colors</div>
+                                            <div class="rounded-lg  m-1 w-full">
+                                                <select name="color" id="color" class="w-full border-2 border-cyan-200 text-gray-900 text-center  hover:bg-item-hover h-8">
+                                                    <option value="#777676" class=" w-36 h-10 bg-[#777676] "></option>
+                                                    <option value="#eed667" class=" w-36 h-10 bg-[#eed667] "></option>
+                                                    <option value="#ffafdf" class=" w-36 h-10 bg-[#ffafdf] "></option>
+                                                    <option value="#a0ef9b" class=" w-36 h-10 bg-[#a0ef9b] "></option>
+                                                    <option value="#d7afff" class=" w-36 h-10 bg-[#d7afff] "></option>
+                                                    <option value="#9edfff" class=" w-36 h-10 bg-[#9edfff] "></option>
+                                                    <option value="#e1e0e1" class=" w-36 h-10 bg-[#e1e0e1] "></option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
+                                <button type="submit" id="btn_add" class="inline-flex w-full justify-center rounded-md bg-green-300 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-green-400 sm:ml-3 sm:w-auto">Add Note</button>
+                                <button type="button" command="close" commandfor="add-note" class="mt-3 inline-flex w-full justify-center rounded-md bg-red-300 px-3 py-2 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-red-400 sm:mt-0 sm:w-auto">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </el-dialog-panel>
+                </div>
+            </dialog>
+        </el-dialog>
+
+
+    </div>
+    {% endif %}
+    
+</div>
+
+<script>
+    var msnry = new Masonry('.js-masonry', {
+    itemSelector: '.grid-item',
+    columnWidth: '.grid-sizer',
+    percentPosition: true,
+    horizontalOrder: true
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{url_for('static', filename='dist/output.css')}}">
+    {% block head %}{% endblock %}
+</head>
+<body class="flex flex-col min-h-screen">
+    {% if show_header is not defined or show_header %}
+    <header class=" bg-header-bg p-3">
+        <nav class=" mx-auto flex max-w-7xl items-center justify-between p-3 lg:px-8">
+            <button onclick="toggleSidebar()" 
+                    type="button" 
+                    id="sidebar-toggle-btn"
+                    class=" left-4 top-4 z-50 inline items-center justify-center rounded-md p-2.5 text-gray-700 bg-white shadow-lg hover:bg-gray-100 transition-all duration-200">
+                <span class="sr-only">Toggle sidebar</span>
+                <svg id="hamburger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-6 h-6">
+                    <path d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <svg id="close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-6 h-6 hidden">
+                    <path d="M6 18 18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </button>
+            <div class="flex lg:flex-1">
+                <a href="{{ url_for('main.index') }}" class="-m-1.5 p-3 flex items-center gap-2 ml-5">
+                    <span class="text-company-logo">Notebook</span>
+                    <img src="{{url_for('static',filename='images/logo.png')}}" alt="" class="h-8 w-auto"/>
+                </a>
+            </div>
+            <div class="flex lg:hidden">
+                
+                <button type="button" onclick="document.getElementById('mobile-menu').showModal()" class="-m-2.5 inline-flex items-center justify-center rounded-md p-2.5 text-company-logo">
+                    <span class="sr-only">Open main menu</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" data-slot="icon" aria-hidden="true" class="size-6">
+                    <path d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </button>
+            </div>
+            <el-popover-group class="hidden lg:flex lg:gap-x-12">
+                <form action="{{ url_for('notes.search') }}" method="get" class="flex flex-col justify-center items-center self-center">
+                    <div class="p-3 text-sm/6 font-semibold w-search-bar rounded-lg flex text-center justify-center ml-4">
+                        <input type="text" name="q" id="search" value="{{ query }}" class="p-1 h-10 w-full border-2 text-base border-cyan-200 text-gray-900 hover:bg-item-hover">
+                        <img src="{{url_for('static',filename='images/icon/search-icon.png')}}" alt="" class="h-9 ml-3 w-auto right-auto inline-flex ">
+                        <input type="submit" class="hidden">
+                    </div>
+                </form>
+                <div>
+                    <div class="p-3 text-sm/6 font-semibold rounded-lg flex text-company-logo hover:bg-item-hover text-center justify-center">
+                        <a href="{{ url_for('notes.view_favorites') }}" class=" text-base">Favorite
+                        <img src="{{url_for('static',filename='images/icon/favor-icon.png')}}" alt="" class="h-8 w-auto right-auto inline-flex ml-3"></a>
+                    </div>
+                    <div class="p-3 text-sm/6 font-semibold rounded-lg flex text-company-logo hover:bg-item-hover text-center justify-center">
+                        <a href="{{ url_for('notes.view_deleted') }}" class=" text-base">Recycle
+                        <img src="{{url_for('static',filename='images/icon/trash-icon.png')}}" alt="" class="h-8 w-auto right-auto inline-flex ml-3"></a>
+                    </div>
+                </div>
+                {% if current_user.is_authenticated %}
+                    <div class="flex flex-col">
+                        <div class="p-3 text-sm/6 font-semibold rounded-lg text-company-logo">
+                            <span>Hello {{ current_user.username }}!</span>
+                        </div>
+                        <div class="hidden lg:flex lg:flex-1 lg:justify-end">
+                            <a href="{{ url_for('auth.logout') }}" class="text-sm/6 font-semibold p-3 rounded-lg text-red-600 hover:bg-red-50">Logout</a>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="hidden lg:flex lg:flex-col lg:justify-end ">
+                        <a href="{{ url_for('auth.register') }}" class="text-sm/6 font-semibold p-3 rounded-lg text-company-logo hover:bg-item-hover mr-2">Register</a>
+                        <a href="{{ url_for('auth.login') }}" class="text-sm/6 font-semibold p-3 rounded-lg text-company-logo hover:bg-item-hover">Login</a>
+                    </div>
+                {% endif %}
+            </el-popover-group>
+            
+        </nav>
+        
+    
+        <dialog id="mobile-menu" class="backdrop:bg-transparent lg:hidden p-0 border-0 bg-transparent">
+            <div class="fixed inset-y-0 right-0 z-50 w-full overflow-y-auto bg-header-bg p-6 sm:max-w-sm sm:ring-1 sm:ring-gray-900/10">
+                <div class="flex items-center justify-between">
+                    <a href="#" class="-m-1.5 p-1.5">
+                    <span class="sr-only">Notebook</span>
+                    <img src="{{url_for('static',filename='images/logo.png')}}" alt="" class="h-8 w-auto" />
+                    </a>
+                    <button type="button" onclick="document.getElementById('mobile-menu').close()" class="-m-2.5 rounded-md p-2.5 text-company-logo">
+                    <span class="sr-only">Close menu</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" data-slot="icon" aria-hidden="true" class="size-6">
+                        <path d="M6 18 18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    </button>
+                </div>
+                <div class="-mx-3 my-3 border-y-2">
+                    <form action="">
+                        <div class="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold hover:bg-item-hover">
+                            <img src="{{url_for('static',filename='images/icon/search-icon.png')}}" alt="" class="h-8 w-auto right-auto inline-flex ml-1">
+                            <input type="text" id="search" class=" text-gray-900 hover:bg-white">
+                        </div>
+                    </form>
+                    <div class="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold hover:bg-item-hover">
+                        <img src="{{url_for('static',filename='images/icon/favor-icon.png')}}" alt="" class="h-8 w-auto right-auto inline-flex ml-1">
+                        <a href="{{ url_for('notes.view_favorites') }}" class=" text-company-logo w-full">Favorite</a>
+                    </div>
+                    <div class="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold hover:bg-item-hover">
+                        <img src="{{url_for('static',filename='images/icon/trash-icon.png')}}" alt="" class="h-8 w-auto right-auto inline-flex ml-1">
+                        <a href="{{ url_for('notes.view_deleted') }}" class=" text-company-logo w-full">Recycle</a>
+                    </div>
+                </div>
+                <div class="py-6">
+                    {% if current_user.is_authenticated %}
+                        <div class="p-3 text-sm/6 font-semibold rounded-lg text-company-logo">
+                            Hello {{ current_user.username }}!
+                        </div>
+                        <div class="hidden lg:flex lg:flex-1 lg:justify-end">
+                            <a href="{{ url_for('auth.logout') }}" class="text-sm/6 font-semibold p-3 rounded-lg text-red-600 hover:bg-red-50">/Logout</a>
+                        </div>
+                    {% else %}
+                        <div class="hidden lg:flex lg:flex-1 lg:justify-end">
+                            <a href="{{ url_for('auth.register') }}" class="text-sm/6 font-semibold p-3 rounded-lg text-company-logo hover:bg-item-hover mr-2">Register</a>
+                            <a href="{{ url_for('auth.login') }}" class="text-sm/6 font-semibold p-3 rounded-lg text-company-logo hover:bg-item-hover">Login<span aria-hidden="true">&rarr;</span></a>
+                        </div>
+                    {% endif %}
+                </div>
+                <!-- <div class="py-6">
+                    <a href="#" class="-mx-3 block rounded-lg py-2.5 text-base/7 font-semibold text-company-logo hover:bg-item-hover">Log in</a>
+                </div> -->
+            </div>
+        </dialog>
+    </header>
+    {% endif %}
+
+    <div class="flex flex-1">
+    {% if show_sidebar is not defined or show_sidebar %}
+    
+    <aside id="sidebar" 
+            class="fixed top-0 left-0 z-40 w-64 h-full
+                transition-transform duration-300 ease-in-out
+                -translate-x-full bg-header-bg border-r border-gray-200 shadow-xl">
+            
+            <div class="flex h-full flex-col">
+                
+                <div class="h-16 px-3 flex items-center justify-between border-b mt-10">
+                    <a href="#" class="flex items-center gap-2">
+                        <span class="text-xl font-bold text-company-logo">Notebook</span>
+                    </a>
+                    <!-- <button onclick="toggleSidebar()" 
+                            type="button" 
+                            id="sidebar-toggle-btn"
+                            class=" w-16 right-4 top-4 z-50 inline-flex items-center justify-center rounded-md p-2.5 text-gray-700 bg-white shadow-lg hover:bg-gray-100 transition-all duration-200">
+                        <span class="sr-only">Toggle sidebar</span>
+                        <svg id="hamburger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-6 h-6">
+                            <path d="M6 18 18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" />
+                        
+                        </svg>
+                    </button> -->
+                </div>
+                <br>
+                <div class="flex-1 overflow-y-auto px-1 pb-4">
+                    <ul class="space-y-2 font-medium">
+                    <li>
+                        <button type="button" onclick="toggleDropdown('categories-dropdown')" 
+                                class="flex items-center w-full justify-between px-1.5 py-1.5 text-company-logo rounded-lg hover:bg-gray-100 group">
+                            <svg class="shrink-0 w-5 h-5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                            </svg>
+                            <span class="flex-1 ms-3 text-left whitespace-nowrap">Categories</span>
+                            <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7"/>
+                            </svg>
+                        </button>
+                        <ul id="categories-dropdown" class="hidden p-2.5 space-y-2">
+                            <li>
+                                <a href="{{ url_for('main.index') }}" class="pl-10 flex items-center px-2 py-1.5 text-company-logo rounded-lg hover:bg-gray-100">All</a>
+                            </li>
+                            {% for category in categories %}
+                            <li class="flex flex-1 relative">
+                                <a href="{{ url_for('notes.view_category', category_id=category.id) }}" class=" w-full pl-10 flex items-center px-2 py-1.5 text-company-logo rounded hover:bg-gray-100">{{ category.name }}</a>
+                                {% if category.id >= 11 %}
+                                <div class=" absolute right-0  rounded hover:bg-gray-100 ">
+                                    <a href="{{ url_for('notes.delete_category', category_id=category.id) }}" class="place-self-center flex flex-1 justify-center items-center h-8 w-8">
+                                        <img src="{{url_for('static',filename='images/icon/trash-icon.png')}}" alt="" class="h-6 w-5">
+                                    </a>
+                                </div>
+                                {% endif %}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+                    <li>
+                        <button type="button" onclick="toggleDropdown('tags-dropdown')" 
+                                class="flex items-center w-full justify-between px-2 py-1.5 text-company-logo hover:bg-gray-100 group">
+                            <svg class="shrink-0 w-5 h-5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                            </svg>
+                            <span class="flex-1 ms-3 text-left whitespace-nowrap">tags</span>
+                            <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7"/>
+                            </svg>
+                        </button>
+                        <ul id="tags-dropdown" class="hidden py-2 space-y-2">
+                            <li>
+                                <a href="#" class="pl-10 flex items-center px-2 py-1.5 text-company-logo rounded-lg hover:bg-gray-100">tag</a>
+                            </li>
+                            <li>
+                                <a href="#" class="pl-10 flex items-center px-2 py-1.5 text-company-logo hover:bg-gray-100">tag</a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </aside>
+
+    
+
+    <div id="sidebar-overlay" 
+     onclick="toggleSidebar()" 
+     class="fixed inset-0 bg-black bg-opacity-50 z-30 hidden transition-opacity duration-300"></div>
+     {% endif %}
+     
+    <main class="flex-1 overflow-y-auto">
+        <div id="body-content" class="w-full h-full p-4">
+            {% block body %}{% endblock %}
+        </div>
+    </main>
+    
+    </div>
+
+    {% if show_footer is not defined or show_footer %}
+    <footer class=" py-6 border border-default bg-header-bg mt-auto">
+        <div class="container w-full max-w-screen-xl p-4 md:flex md:items-center md:justify-between">
+        <span class="text-company-logo text-sm text-body sm:text-center">© 2025 <a href="" class="hover:underline">ismail kattan™</a>. All Rights Reserved.
+        </span>
+        <ul class="flex flex-wrap items-center mt-3 text-sm font-medium text-body sm:mt-0">
+            <li>
+                <a href="#" class="hover:underline me-4 md:me-6 p-3 rounded-lg text-company-logo hover:bg-item-hover">About</a>
+            </li>
+            <li>
+                <a href="#" class="hover:underline me-4 md:me-6 p-3 rounded-lg text-company-logo hover:bg-item-hover">Privacy Policy</a>
+            </li>
+            <li>
+                <a href="#" class="hover:underline me-4 md:me-6 p-3 rounded-lg text-company-logo hover:bg-item-hover">Licensing</a>
+            </li>
+            <li>
+                <a href="#" class="hover:underline p-3 rounded-lg text-company-logo hover:bg-item-hover">Contact</a>
+            </li>
+        </ul>
+        </div>
+    </footer>
+    {% endif %}
+
+    <script src="https://unpkg.com/masonry-layout@4/dist/masonry.pkgd.js"></script>
+    <script>
+    function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            const hamburgerIcon = document.getElementById('hamburger-icon');
+            const closeIcon = document.getElementById('close-icon');
+            
+            if (!sidebar || !overlay || !hamburgerIcon || !closeIcon) {
+                console.error('Element not dound at base.html 216');
+                return;
+            }
+            
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+            
+            hamburgerIcon.classList.toggle('hidden');
+            closeIcon.classList.toggle('hidden');
+        }
+
+        function toggleDropdown(id) {
+            const dropdown = document.getElementById(id);
+            dropdown.classList.toggle('hidden');
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const sidebar = document.getElementById('sidebar');
+                const overlay = document.getElementById('sidebar-overlay');
+                const hamburgerIcon = document.getElementById('hamburger-icon');
+                const closeIcon = document.getElementById('close-icon');
+                
+                if (!sidebar.classList.contains('-translate-x-full')) {
+                    sidebar.classList.add('-translate-x-full');
+                    overlay.classList.add('hidden');
+                    hamburgerIcon.classList.remove('hidden');
+                    closeIcon.classList.add('hidden');
+                }
+            }
+        });
+
+    
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+    const grid = document.querySelector('.js-masonry');
+    if (!grid) return;
+
+    new Masonry(grid, {
+        itemSelector: '.grid-item',
+        columnWidth: '.grid-sizer',
+        percentPosition: true,
+        gutter: 16
+    });
+    });
+</script>
+</body>
+</html>
