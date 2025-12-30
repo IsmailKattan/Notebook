@@ -140,6 +140,10 @@ class NoteService:
                 note.color = color
             
             db.session.commit()
+            
+            # Update note in OpenSearch index
+            opensearch_service.update_note(note)
+            
             return True, None
         
         except Exception as e: 

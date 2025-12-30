@@ -10,10 +10,6 @@ class OpenSearchService:
                 'host': os.getenv('OPENSEARCH_HOST', 'localhost'),
                 'port': int(os.getenv('OPENSEARCH_PORT', 9200))
             }],
-            http_auth=(
-                os.getenv('OPENSEARCH_USER', 'admin'),
-                os.getenv('OPENSEARCH_PASS', 'admin')
-            ),
             use_ssl=False,
             verify_certs=False
         )
@@ -70,6 +66,43 @@ class OpenSearchService:
             print(f"Deleting note from opensearch error {note_id}: {e}")
             return False
         
+    def update_note(self, note):
+        """
+        Update a note in OpenSearch index.
+        This will update all fields of the note including title, content, category, tags, etc.
+        """
+        try:
+            text_to_embed = f"{note.title} {note.content}"
+            
+            document = {
+                "note_id": note.id,
+                "title": note.title,
+                "content": note.content,
+                "text_to_embed": text_to_embed,
+                "category": note.category_name,
+                "tags": note.tags,
+                "user_id": note.user_id,
+                "is_deleted": note.is_deleted,
+                "created_at": note.created_at.isoformat(),
+                "color": note.color
+            }
+            
+            response = self.client.index(
+                index=self.index_name,
+                id=note.id,
+                body=document,
+                refresh=True
+            )
+            
+            print(f"Note updated in opensearch: {note.id}")
+            return True
+            
+        except Exception as e:
+            print(f"Note update error in opensearch {note.id}: {e}")
+            import traceback
+            traceback.print_exc()
+            return False
+    
     def update_delete_status(self, note_id, is_deleted):
         
         try:
