@@ -2,6 +2,7 @@ from flask import Flask
 from flask_scss import Scss
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager
+from flask_restx import Api
 from dotenv import load_dotenv
 import json
 
@@ -135,8 +136,28 @@ def create_app():
     def load_user(user_id): 
         return User.query.get(int(user_id))
 
-    from app.routes import register_bluprints
+    from app.routes import register_bluprints, register_api_namespaces
     register_bluprints(app)
+    
+    # Initialize Flask-RESTX API
+    api = Api(
+        app,
+        version='1.0',
+        title='Notebook API',
+        description='RESTful API for Notebook application with RAG-powered chatbot',
+        doc='/api/docs/',
+        prefix='/api',
+        authorizations={
+            'cookieAuth': {
+                'type': 'apiKey',
+                'in': 'cookie',
+                'name': 'session'
+            }
+        }
+    )
+    
+    # Register API namespaces
+    register_api_namespaces(api)
 
     with app.app_context():
         db.create_all()

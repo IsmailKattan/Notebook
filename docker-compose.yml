@@ -3,25 +3,25 @@ services:
     image: opensearchproject/opensearch:3.4.0
     container_name: opensearch-hybrid
     environment:
-      - cluster.name=opensearch-cluster
-      - node.name=opensearch-node1
+      - cluster.name=opensearch-cluster # cluster is a group of nodes that work together to store and search data
+      - node.name=opensearch-node1 # node is a single instance of the opensearch cluster
       - discovery.type=single-node
-      - bootstrap.memory_lock=true
-      - plugins.security.disabled=true
-      - DISABLE_INSTALL_DEMO_CONFIG=true
-      - OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m
+      - bootstrap.memory_lock=true # lock the memory to the opensearch cluster
+      - plugins.security.disabled=true # disable the security plugin
+      - DISABLE_INSTALL_DEMO_CONFIG=true # disable the demo config
+      - OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m # set the java options
     ulimits:
       memlock:
-        soft: -1
-        hard: -1
+        soft: -1 # soft limit is the maximum amount of memory that can be locked
+        hard: -1 # hard limit is the maximum amount of memory that can be locked
       nofile:
-        soft: 65536
-        hard: 65536
+        soft: 65536 # soft limit is the maximum number of open files
+        hard: 65536 # hard limit is the maximum number of open files
     ports:
-      - "9200:9200"
+      - "9200:9200" # port is the port that the opensearch cluster will listen on
       - "9600:9600"
     volumes:
-      - opensearch-data:/usr/share/opensearch/data
+      - opensearch-data:/usr/share/opensearch/data # volume is a directory that will be used to store the opensearch data
     networks:
       - opensearch-net
 
