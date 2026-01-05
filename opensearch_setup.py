@@ -300,7 +300,7 @@ def setup_opensearch():
                 "model": "deepseek-chat"
             },
             "credential": {
-                "deepSeek_key": os.getenv('DEEPSEEK_API_KEY', 'sk-c9cd3dbf927945b7aa3e73cd2c6c54c8')
+                "deepSeek_key": os.getenv('DEEPSEEK_API_KEY', '')
             },
             "actions": [
                 {
