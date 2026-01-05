@@ -302,7 +302,32 @@ curl --location --request PUT 'http://localhost:9200/notes' \
 }'
 ```
 
-### Step 7: Create Hybrid RRF Pipeline
+### Step 7: Register Semantic Highlighter Model
+
+```bash
+curl --location 'http://localhost:9200/_plugins/_ml/models/_register?deploy=true' \
+--header 'Content-Type: application/json' \
+--data '{
+  "name": "amazon/sentence-highlighting/opensearch-semantic-highlighter-v1",
+  "version": "1.0.0",
+  "model_format": "TORCH_SCRIPT",
+  "function_name": "QUESTION_ANSWERING"
+}'
+```
+
+**📝 Save the `task_id` from the response** (e.g., `DRe_XJsBQ3Oda9xdkRE4`)
+
+### Step 8: Wait for Highlighter Model Deployment
+
+```bash
+curl --location 'http://localhost:9200/_plugins/_ml/tasks/DRe_XJsBQ3Oda9xdkRE4'
+```
+
+Replace `DRe_XJsBQ3Oda9xdkRE4` with your `task_id`. Wait until `state: "COMPLETED"`.
+
+**📝 Save the `model_id` from the response** (e.g., `Dhe_XJsBQ3Oda9xdmBFJ`)
+
+### Step 9: Create Hybrid RRF Pipeline
 
 ```bash
 curl --location --request PUT 'http://localhost:9200/_search/pipeline/hybrid-rrf-pipeline' \
@@ -323,7 +348,7 @@ curl --location --request PUT 'http://localhost:9200/_search/pipeline/hybrid-rrf
 
 ## 🤖 DeepSeek RAG Chatbot Configuration
 
-### Step 8: Create DeepSeek Connector
+### Step 10: Create DeepSeek Connector
 
 ```bash
 curl --location 'localhost:9200/_plugins/_ml/connectors/_create' \
@@ -357,7 +382,7 @@ curl --location 'localhost:9200/_plugins/_ml/connectors/_create' \
 
 **📝 Save the `connector_id` from the response** (e.g., `9ockcJsByj6d9U--59XV`)
 
-### Step 9: Register DeepSeek Model
+### Step 11: Register DeepSeek Model
 
 ```bash
 curl --location 'http://localhost:9200/_plugins/_ml/models/_register?deploy=true' \
@@ -375,7 +400,7 @@ Replace `aHkiSpsBv7PT9JWEQJcl` with your `model_group_id` and `9ockcJsByj6d9U--5
 
 **📝 Save the `task_id` from the response**
 
-### Step 10: Wait for Model Deployment
+### Step 12: Wait for Model Deployment
 
 ```bash
 curl --location 'http://localhost:9200/_plugins/_ml/tasks/YOUR_TASK_ID'
@@ -385,7 +410,7 @@ Wait until `state: "COMPLETED"`.
 
 **📝 Save the `model_id` from the response** (e.g., `-ocscJsByj6d9U--oNXX`)
 
-### Step 11: Create RAG Search Pipeline
+### Step 13: Create RAG Search Pipeline
 
 ```bash
 curl --location --request PUT 'http://localhost:9200/_search/pipeline/my-conversation-search-pipeline-deepseek-chat' \
@@ -408,7 +433,7 @@ curl --location --request PUT 'http://localhost:9200/_search/pipeline/my-convers
 
 Replace `-ocscJsByj6d9U--oNXX` with your DeepSeek `model_id`.
 
-### Step 12: Test the RAG Pipeline
+### Step 14: Test the RAG Pipeline
 
 ```bash
 curl --location 'http://localhost:9200/notes/_search?search_pipeline=my-conversation-search-pipeline-deepseek-chat' \
@@ -658,9 +683,4 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 - **Sentence Transformers** - State-of-the-art text embeddings
 - **Tailwind CSS** - Modern utility-first CSS framework
 
-## 📧 Support
 
-For issues and questions:
-- Open an issue on GitHub
-- Check existing documentation
-- Review troubleshooting section
